@@ -144,3 +144,26 @@ deploy env="":
         echo "Wrong server, or its hubbify proxy was deployed without SERVER_NAME."; exit 1
     fi
     "${compose[@]}" up -d --build
+
+[group('remote')]
+[doc('Push envs/<env>/.env to the ENV_FILE secret of its GitHub environment, e.g. `just gh-set-env prod`')]
+gh-set-env env:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    env="{{ env }}"
+    dir="envs/$env"
+    [ -d "$dir" ] || { echo "Unknown env '$env'. Available: $(ls envs | tr '\n' ' ')"; exit 1; }
+    [ -f "$dir/server.conf" ] || { echo "'$env' has no server.conf — it's a local env, with no GitHub environment to sync."; exit 1; }
+    [ -s "$dir/.env" ] || { echo "$dir/.env is missing or empty. Write the env's values there first (see $dir/.env.example)."; exit 1; }
+    command -v gh >/dev/null || { echo "The GitHub CLI (gh) is needed: https://cli.github.com"; exit 1; }
+    source "$dir/server.conf"
+    environment="${ENV:-$env}"
+    if ! gh api "repos/{owner}/{repo}/environments/$environment" --silent 2>/dev/null; then
+        echo "GitHub environment '$environment' wasn't found in this repo. Create it under Settings → Environments (README, Deploying), and check \`gh auth status\`."; exit 1
+    fi
+    if [ "${PROTECTED:-false}" = "true" ]; then
+        read -rp "'$env' is protected. This replaces the ENV_FILE secret of GitHub environment '$environment'. Type '$env' to continue: " answer
+        [ "$answer" = "$env" ] || { echo "Aborted."; exit 1; }
+    fi
+    gh secret set ENV_FILE --env "$environment" < "$dir/.env"
+    echo "ENV_FILE of '$environment' now matches $dir/.env. Run the Deploy workflow to apply it."

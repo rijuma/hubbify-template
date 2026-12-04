@@ -87,6 +87,14 @@ for `envs/prod`). Each GitHub environment carries:
 An env with no values still needs `ENV_FILE`: set it to a comment line
 such as `# no values` (GitHub cannot store an empty secret).
 
+`just gh-set-env <env>` sets `ENV_FILE` from a local `envs/<env>/.env`
+(gitignored), through the GitHub CLI: write the values there, run it, then
+run the Deploy workflow to apply them. It refuses a local env, a missing
+or empty file and a GitHub environment that does not exist yet, and asks
+for typed confirmation on a `PROTECTED=true` env. GitHub never shows a
+secret again, so that file is the only readable copy: keep it somewhere
+safe, or delete it once it is pushed.
+
 A `check` job resolves the folder first (a `server.conf` with a matching
 `ENV=`, else the folder of the same name) and fails listing the remote
 envs when none exists; it has no environment binding, so nothing is
@@ -98,7 +106,8 @@ trusted on first use; check the `ssh-keyscan` output against the server's
 real host key) or `ENV_FILE`, so a missing setup of any of the four is
 one clear error instead of an SSH failure or an empty env file. It then
 writes `ENV_FILE` to `envs/<env>/.env` on the runner and runs the same
-`just deploy <env>` you'd run by hand — secrets never live on a laptop.
+`just deploy <env>` you'd run by hand — the server never holds an env
+file, and a laptop only does while you edit one for `gh-set-env`.
 Put the human gate in the GitHub environment's protection rules (required
 reviewers, "prod deploys only from main"). To roll back, re-run the
 workflow from the previous commit.

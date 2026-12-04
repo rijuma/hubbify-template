@@ -6,7 +6,8 @@ services:
       target: prod
     env_file:
       # Production secrets. The Deploy workflow writes this file on the runner
-      # from the GitHub environment's ENV_FILE secret; it never lives locally.
+      # from the GitHub environment's ENV_FILE secret, which
+      # `just gh-set-env prod` sets from a local copy of this file.
       # Resolved from the project root (--project-directory), not this folder.
       - path: envs/prod/.env
         required: false

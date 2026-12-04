@@ -35,7 +35,8 @@ server, and `up`/`dev`/`stop`/`down` refuse remote envs. Nothing runs server-sid
 - **Secrets:** each env's secrets live in `envs/<env>/.env` (gitignored).
   Local ones are hand-written; remote ones are the `ENV_FILE` secret of the
   GitHub environment that deploys the folder (same name, or the `ENV=` in
-  its `server.conf`), written by the Deploy workflow on the runner. Secrets never go in compose files or commits.
+  its `server.conf`), written by the Deploy workflow on the runner;
+  `just gh-set-env <env>` sets that secret from a local `envs/<env>/.env`. Secrets never go in compose files or commits.
 
 ## Conventions
 
