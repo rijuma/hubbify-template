@@ -156,10 +156,13 @@ gh-set-env env:
     [ -f "$dir/server.conf" ] || { echo "'$env' has no server.conf — it's a local env, with no GitHub environment to sync."; exit 1; }
     [ -s "$dir/.env" ] || { echo "$dir/.env is missing or empty. Write the env's values there first (see $dir/.env.example)."; exit 1; }
     command -v gh >/dev/null || { echo "The GitHub CLI (gh) is needed: https://cli.github.com"; exit 1; }
+    ENV=""
     source "$dir/server.conf"
     environment="${ENV:-$env}"
-    if ! gh api "repos/{owner}/{repo}/environments/$environment" --silent 2>/dev/null; then
-        echo "GitHub environment '$environment' wasn't found in this repo. Create it under Settings → Environments (README, Deploying), and check \`gh auth status\`."; exit 1
+    if ! error=$(gh api "repos/{owner}/{repo}/environments/$environment" --silent 2>&1); then
+        echo "Could not read GitHub environment '$environment' of this repo. gh said:"
+        echo "  $error"
+        echo "On a 404, create it under Settings → Environments (README, Deploying), or check which account and token \`gh auth status\` shows."; exit 1
     fi
     if [ "${PROTECTED:-false}" = "true" ]; then
         read -rp "'$env' is protected. This replaces the ENV_FILE secret of GitHub environment '$environment'. Type '$env' to continue: " answer
