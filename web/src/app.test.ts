@@ -2,7 +2,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { createApp } from "./app.js";
+import { createApp } from "./app.ts";
 
 let server: http.Server;
 let port: number;

@@ -6,7 +6,7 @@ RUN npm ci
 
 COPY web/ .
 
-# Development target — hot reload via tsx watch
+# Development target — hot reload via node --watch
 FROM base AS dev
 EXPOSE 3000
 CMD ["npm", "run", "dev"]

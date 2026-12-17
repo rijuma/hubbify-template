@@ -37,6 +37,7 @@ jobs:
           node-version: 26
       - run: npm ci
       - run: npm test
+      - run: npm run typecheck
 
   guards:
     runs-on: ubuntu-latest
