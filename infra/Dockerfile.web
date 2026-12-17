@@ -11,9 +11,17 @@ FROM base AS dev
 EXPOSE 3000
 CMD ["npm", "run", "dev"]
 
-# Production target — build and run compiled JS
-FROM base AS prod
+# Compiles src/ to dist/; only its output reaches the prod image
+FROM base AS build
 RUN npm run build
-RUN npm prune --omit=dev
+
+# Production target — prod dependencies, compiled JS and static files, non-root
+FROM node:26-alpine AS prod
+WORKDIR /app
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+COPY web/public ./public
+USER node
 EXPOSE 3000
 CMD ["npm", "start"]
