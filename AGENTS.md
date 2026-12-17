@@ -15,12 +15,16 @@ server, and `up`/`dev`/`stop`/`down` refuse remote envs. Nothing runs server-sid
 
 ## Hard rules
 
-- **Two labels only.** Routing is declared as `caddy: <domain>` +
-  `caddy.reverse_proxy: '{{upstreams <port>}}'` in `infra/compose.yml` (local
-  `.localhost` domain). Each remote env's `envs/<env>/compose.yml` overrides
-  only the `caddy` label with the real domain. Never add other `caddy.*`
-  labels — anything fancier belongs in the hubbify proxy's base Caddyfile,
-  not here.
+- **Two routing labels, three flat extras.** Routing is declared as
+  `caddy: <domain>` + `caddy.reverse_proxy: '{{upstreams <port>}}'` in
+  `infra/compose.yml` (local `.localhost` domain). Each remote env's
+  `envs/<env>/compose.yml` overrides only the `caddy` label with the real
+  domain. An env that needs a guard at the proxy may add, in its own overlay
+  (or in the base when every env needs them), `caddy.basic_auth.<user>` (a
+  `caddy hash-password` hash read from the env's secrets through compose
+  interpolation, never committed), `caddy.header.<Name>` and `caddy.respond`.
+  Never add other `caddy.*` labels — anything fancier belongs in the hosting
+  server's `servers/<name>/caddy/Caddyfile` in the hubbify repo, not here.
 - **The local domain is the baseline.** Bare compose runs must serve
   `.localhost`; real domains exist only in remote env overlays (`deploy`
   refuses a merged config that still carries a `.localhost` domain).

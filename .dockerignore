@@ -4,7 +4,6 @@
 .git
 .gitignore
 .github
-.hubbify
 envs/*/.env
 **/*.log
 .vscode
