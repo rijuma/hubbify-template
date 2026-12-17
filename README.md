@@ -118,16 +118,21 @@ and turn on the Actions setting "Require actions to be pinned to a
 full-length commit SHA" (both by hand in the GitHub settings).
 
 For a break-glass manual deploy, create the context `server.conf` names and
-run the recipe (whatever `envs/<env>/.env` you have locally is what ships):
+run the recipe (whatever `envs/<env>/.env` you have locally is what ships;
+the deploy aborts when that file is missing or empty):
 
 ```bash
 docker context create myvps --docker "host=ssh://user@server"
 just deploy prod
 ```
 
-Three guards make wrong-target deploys fail closed:
+Either way, the deploy waits for the services to be healthy (running, for
+one without a healthcheck) and fails when they are not.
+
+These guards make deploys fail closed:
 
 - an unknown env name errors out — the target is repo data, not a CLI arg;
+- the deploy aborts when `envs/<env>/.env` is missing or empty;
 - the deploy aborts unless the server behind the context carries the
   `hubbify.server` stamp matching the env's `SERVER_NAME`;
 - an env marked `PROTECTED=true` asks you to type its name first (CI skips

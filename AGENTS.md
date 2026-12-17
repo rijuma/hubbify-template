@@ -24,11 +24,12 @@ server, and `up`/`dev`/`stop`/`down` refuse remote envs. Nothing runs server-sid
 - **The local domain is the baseline.** Bare compose runs must serve
   `.localhost`; real domains exist only in remote env overlays (`deploy`
   refuses a merged config that still carries a `.localhost` domain).
-- **Deploys fail closed.** `deploy` requires the env's `server.conf` and
-  aborts unless the server behind the context carries the matching
-  `hubbify.server: <SERVER_NAME>` stamp. `PROTECTED=true` envs ask for typed
-  confirmation (skipped in CI, where GitHub environment protection rules are
-  the gate). Never weaken or bypass these guards.
+- **Deploys fail closed.** `deploy` requires the env's `server.conf`, aborts
+  when `envs/<env>/.env` is missing or empty, and aborts unless the server
+  behind the context carries the matching `hubbify.server: <SERVER_NAME>`
+  stamp. `PROTECTED=true` envs ask for typed confirmation (skipped in CI,
+  where GitHub environment protection rules are the gate). Never weaken or
+  bypass these guards.
 - **Isolation:** only the web-facing service joins the external `proxy`
   network. Databases and workers stay on the default network. Never publish
   host ports (dev-only exceptions live in `envs/local/compose.yml`).

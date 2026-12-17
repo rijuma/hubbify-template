@@ -131,6 +131,7 @@ deploy env="":
     fi
     {{ _resolve }}
     [ -n "$remote" ] || { echo "'$env' has no server.conf — it's a local env, use \`just up $env\`."; exit 1; }
+    [ -s "$dir/.env" ] || { echo "$dir/.env is missing or empty. Write the env's values there first (see $dir/.env.example)."; exit 1; }
     if [ "${PROTECTED:-false}" = "true" ] && [ -z "${CI:-}" ]; then
         read -rp "'$env' is protected (server: $SERVER_NAME). Type '$env' to continue: " answer
         [ "$answer" = "$env" ] || { echo "Aborted."; exit 1; }
@@ -143,7 +144,7 @@ deploy env="":
         echo "The server behind context '$DOCKER_CONTEXT' is not stamped '$SERVER_NAME'."
         echo "Wrong server, or its hubbify proxy was deployed without SERVER_NAME."; exit 1
     fi
-    "${compose[@]}" up -d --build
+    "${compose[@]}" up -d --build --wait
 
 [group('remote')]
 [doc('Push envs/<env>/.env to the ENV_FILE secret of its GitHub environment, e.g. `just gh-set-env prod`')]
